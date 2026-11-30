@@ -1,4 +1,7 @@
-﻿public sealed record Currency
+﻿using System;
+using System.Collections.Generic;
+
+public sealed record Currency
 {
     public static readonly Currency PLN = new("PLN");
     public static readonly Currency EUR = new("EUR");

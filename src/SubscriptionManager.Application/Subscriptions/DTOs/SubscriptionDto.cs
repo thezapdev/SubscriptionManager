@@ -1,6 +1,6 @@
 ﻿using SubscriptionManager.Domain.Enums;
 
-namespace SubscriptionManager.Application.DTOs;
+namespace SubscriptionManager.Application.Subscriptions.DTOs;
 
 public record SubscriptionDto
 {

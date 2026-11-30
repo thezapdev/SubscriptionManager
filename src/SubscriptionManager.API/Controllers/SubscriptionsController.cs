@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using SubscriptionManager.Application.DTOs;
+﻿using System;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using SubscriptionManager.Application.Subscriptions.DTOs;
 using SubscriptionManager.Application.Interfaces;
 
-namespace SubscriptionManager.API;
+namespace SubscriptionManager.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class SubscriptionsController : ControllerBase

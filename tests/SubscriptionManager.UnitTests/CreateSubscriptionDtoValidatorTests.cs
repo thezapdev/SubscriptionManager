@@ -1,7 +1,7 @@
 ﻿using FluentValidation.TestHelper;
 using Xunit;
-using SubscriptionManager.Application.DTOs;
-using SubscriptionManager.Application.Validators;
+using SubscriptionManager.Application.Subscriptions.DTOs;
+using SubscriptionManager.Application.Subscriptions.Validators;
 using SubscriptionManager.Domain.Enums;
 
 namespace SubscriptionManager.UnitTests;

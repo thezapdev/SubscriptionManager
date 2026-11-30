@@ -3,13 +3,13 @@ using FluentValidation;
 using NSubstitute;
 using Xunit;
 using SubscriptionManager.Application.Interfaces;
-using SubscriptionManager.Application.Services;
+using SubscriptionManager.Application.Subscriptions.Services;
 using SubscriptionManager.Application.Exceptions;
 using SubscriptionManager.Domain.Entities;
 using SubscriptionManager.Domain.Enums;
 using SubscriptionManager.Domain.Exceptions;
-using SubscriptionManager.Application.DTOs;
-using SubscriptionManager.Application.Validators;
+using SubscriptionManager.Application.Subscriptions.DTOs;
+using SubscriptionManager.Application.Subscriptions.Validators;
 
 namespace SubscriptionManager.UnitTests;
 

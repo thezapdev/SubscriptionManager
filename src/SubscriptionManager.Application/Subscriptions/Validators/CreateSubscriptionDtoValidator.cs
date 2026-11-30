@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
-using SubscriptionManager.Application.DTOs;
+using SubscriptionManager.Application.Subscriptions.DTOs;
 
-namespace SubscriptionManager.Application.Validators;
+namespace SubscriptionManager.Application.Subscriptions.Validators;
 
 public class CreateSubscriptionDtoValidator : AbstractValidator<CreateSubscriptionDto>
 {

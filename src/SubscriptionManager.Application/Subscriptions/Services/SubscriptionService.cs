@@ -1,11 +1,11 @@
 ﻿using FluentValidation;
-using SubscriptionManager.Application.DTOs;
+using SubscriptionManager.Application.Subscriptions.DTOs;
 using SubscriptionManager.Application.Exceptions;
 using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Domain.Entities;
 using ValidationException = System.ComponentModel.DataAnnotations.ValidationException;
 
-namespace SubscriptionManager.Application.Services;
+namespace SubscriptionManager.Application.Subscriptions.Services;
 
 public class SubscriptionService : ISubscriptionService
 {

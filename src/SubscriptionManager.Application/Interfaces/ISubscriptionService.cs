@@ -1,4 +1,4 @@
-using SubscriptionManager.Application.DTOs;
+using SubscriptionManager.Application.Subscriptions.DTOs;
 using SubscriptionManager.Domain.Entities;
 
 namespace SubscriptionManager.Application.Interfaces;
