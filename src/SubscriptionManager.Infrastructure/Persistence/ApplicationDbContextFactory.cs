@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 
-namespace SubscriptionManager.Infrastructure;
+namespace SubscriptionManager.Infrastructure.Persistence;
 
 public class ApplicationDbContextFactory
     : IDesignTimeDbContextFactory<ApplicationDbContext>

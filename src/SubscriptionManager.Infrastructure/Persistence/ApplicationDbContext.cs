@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SubscriptionManager.Domain.Entities;
 using SubscriptionManager.Domain.ValueObjects;
 
-namespace SubscriptionManager.Infrastructure;
+namespace SubscriptionManager.Infrastructure.Persistence;
 
 public class ApplicationDbContext : DbContext
 {

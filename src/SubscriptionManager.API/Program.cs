@@ -3,8 +3,8 @@ using FluentValidation;
 using SubscriptionManager.API.Extensions;
 using SubscriptionManager.API.Middleware;
 using SubscriptionManager.Application.Interfaces;
-using SubscriptionManager.Application.Services;
-using SubscriptionManager.Application.Validators;
+using SubscriptionManager.Application.Subscriptions.Services;
+using SubscriptionManager.Application.Subscriptions.Validators;
 using SubscriptionManager.Infrastructure;
 
 

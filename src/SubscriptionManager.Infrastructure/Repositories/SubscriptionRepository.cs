@@ -1,8 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Domain.Entities;
+using SubscriptionManager.Infrastructure.Persistence;
 
-namespace SubscriptionManager.Infrastructure;
+namespace SubscriptionManager.Infrastructure.Repositories;
 
 public class SubscriptionRepository : ISubscriptionRepository
 {

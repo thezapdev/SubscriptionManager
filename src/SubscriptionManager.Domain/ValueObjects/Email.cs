@@ -1,4 +1,6 @@
-﻿namespace SubscriptionManager.Domain.ValueObjects;
+﻿using System;
+
+namespace SubscriptionManager.Domain.ValueObjects;
 
 public sealed record Email
 {
