@@ -25,9 +25,21 @@ public class UserRepository : IUserRepository
         return await _context.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
     }
 
+    public async Task<User?> GetUserByRefreshTokenHashAsync(string refreshTokenHash, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users.FirstOrDefaultAsync(
+            user => user.RefreshTokenHash == refreshTokenHash,
+            cancellationToken);
+    }
+
     public async Task<User?> GetUserByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+    }
+
+    public async Task<bool> ExistsByEmailAsync(Email email, CancellationToken ct = default)
+    {
+        return await _context.Users.AnyAsync(u => u.Email == email, ct);
     }
 
     public Task AddAsync(User user, CancellationToken cancellationToken = default)
