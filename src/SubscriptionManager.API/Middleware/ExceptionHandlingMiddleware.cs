@@ -73,6 +73,18 @@ public class ExceptionHandlingMiddleware
                 Title = "Not found",
                 Detail = ex.Message
             },
+            ConflictException ex => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Conflict",
+                Detail = ex.Message
+            },
+            UnauthorizedAccessException => new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Unauthorized",
+                Detail = "The supplied credentials are invalid."
+            },
             FluentValidation.ValidationException ex => new ValidationProblemDetails(
                 ex.Errors
                     .GroupBy(e => e.PropertyName)

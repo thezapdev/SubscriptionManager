@@ -1,7 +1,6 @@
 namespace SubscriptionManager.Domain.Enums;
 
 public enum BillingCycle
-
 {
 	Weekly = 1,
 	Monthly = 2,

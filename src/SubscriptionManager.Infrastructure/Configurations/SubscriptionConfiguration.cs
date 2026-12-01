@@ -18,7 +18,7 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Property(s => s.Name).IsRequired().HasMaxLength(100);
         builder.Property(s => s.Price).IsRequired().HasPrecision(18, 2);
-        builder.Property(s => s.BillingCycle).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+        builder.Property(s => s.BillingCycle).HasConversion<string>().HasMaxLength(20).IsUnicode(false).IsRequired();
         builder.Property(s => s.Currency)
             .HasConversion(
                 currency => currency.Code,   
@@ -30,6 +30,7 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
         
         builder.Property(s => s.NextPaymentDate).IsRequired();
         builder.HasIndex(s => new { s.Status, s.NextPaymentDate });
+      
 
     }
 }

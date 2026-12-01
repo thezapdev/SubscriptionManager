@@ -2,10 +2,11 @@
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SubscriptionManager.Domain.Entities;
 using SubscriptionManager.Domain.ValueObjects;
+using SubscriptionManager.Application.Interfaces;
 
 namespace SubscriptionManager.Infrastructure.Persistence;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : DbContext, IUnitOfWork
 {
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options)

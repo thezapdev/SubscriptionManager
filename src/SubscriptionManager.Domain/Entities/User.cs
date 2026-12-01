@@ -9,6 +9,8 @@ public class User
     public Email Email { get; private set; }
     public Currency PreferredCurrency  { get; private set; }
     public string PasswordHash { get; private set; }
+    public string? RefreshTokenHash { get; private set; }
+    public DateTime? RefreshTokenExpiresAtUtc { get; private set; }
     public ICollection<Subscription> Subscriptions { get; private set; }
 
     private User() { } // For EF Core
@@ -23,6 +25,7 @@ public class User
         Email = email ?? throw new DomainException("Email is required.");
         PreferredCurrency = preferredCurrency ?? Currency.PLN;
         PasswordHash = passwordHash;
+        Subscriptions = new List<Subscription>();
         
     }
 
@@ -35,5 +38,18 @@ public class User
             return;
         }
         PreferredCurrency = currency;
+    }
+
+    public void SetRefreshToken(string tokenHash, DateTime expiresAtUtc)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(tokenHash);
+        RefreshTokenHash = tokenHash;
+        RefreshTokenExpiresAtUtc = DateTime.SpecifyKind(expiresAtUtc, DateTimeKind.Utc);
+    }
+
+    public void RevokeRefreshToken()
+    {
+        RefreshTokenHash = null;
+        RefreshTokenExpiresAtUtc = null;
     }
 }
