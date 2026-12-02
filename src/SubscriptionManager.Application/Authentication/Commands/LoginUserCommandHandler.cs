@@ -1,21 +1,24 @@
 ﻿using MediatR;
+using SubscriptionManager.Application.Authentication.DTOs;
 using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Domain.ValueObjects;
 
 namespace SubscriptionManager.Application.Authentication.Commands;
 
-public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand,string>
+public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand,GeneratedAccessToken>
 {
     
     private readonly IUserRepository _userRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
-    public LoginUserCommandHandler(IUserRepository userRepository, IUnitOfWork unitOfWork)
+    public LoginUserCommandHandler(IUserRepository userRepository,IPasswordHasher passwordHasher,IJwtTokenGenerator jwtTokenGenerator)
     {
         _userRepository = userRepository;
-        _unitOfWork = unitOfWork;
+        _jwtTokenGenerator = jwtTokenGenerator;
+        _passwordHasher = passwordHasher;
     }
-    public async Task<string> Handle(LoginUserCommand request, CancellationToken cancellationToken)
+    public async Task<GeneratedAccessToken> Handle(LoginUserCommand request, CancellationToken cancellationToken)
     {
         var email = Email.Create(request.Email);
         
@@ -26,9 +29,16 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand,string>
             throw new UnauthorizedAccessException("Invalid email");
         }
         
-        // Weryfikacja hasła
-        // Generowanie JWT
+        var isPasswordValid = _passwordHasher.Verify(user.PasswordHash, request.Password);
 
-        return "jwt-token";
+        if (!isPasswordValid)
+        {
+            throw new UnauthorizedAccessException("Invalid email or password");
+        }
+
+        var token = _jwtTokenGenerator.GenerateToken(
+            new TokenUserContext(user.Id, user.Email.Value));
+
+        return token;
     }
 }
