@@ -128,7 +128,7 @@ public sealed class AuthService : IAuthService
     private AuthResponse CreateTokenPair(User user)
     {
         var accessToken = _jwtTokenGenerator.GenerateToken(
-            new TokenUserContext(user.Id, user.Email.Value, "User"));
+            new TokenUserContext(user.Id, user.Email.Value));
         var refreshToken = CreateRefreshToken();
         var refreshTokenExpiresAtUtc = DateTime.UtcNow.Add(RefreshTokenLifetime);
 
