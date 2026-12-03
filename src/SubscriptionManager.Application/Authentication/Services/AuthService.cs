@@ -81,15 +81,15 @@ public sealed class AuthService : IAuthService
     }
 
     public async Task<AuthResponse> RefreshTokenAsync(
-        string refreshToken,
+        RefreshTokenRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(refreshToken))
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
         {
             throw new UnauthorizedAccessException("Invalid refresh token.");
         }
 
-        var tokenHash = HashRefreshToken(refreshToken);
+        var tokenHash = HashRefreshToken(request.RefreshToken);
         var user = await _userRepository.GetUserByRefreshTokenHashAsync(tokenHash, cancellationToken);
 
         if (user?.RefreshTokenExpiresAtUtc is not DateTime expiresAtUtc || expiresAtUtc <= DateTime.UtcNow)
@@ -104,16 +104,16 @@ public sealed class AuthService : IAuthService
     }
 
     public async Task LogoutAsync(
-        string refreshToken,
+        RefreshTokenRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(refreshToken))
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
         {
             return;
         }
 
         var user = await _userRepository.GetUserByRefreshTokenHashAsync(
-            HashRefreshToken(refreshToken),
+            HashRefreshToken(request.RefreshToken),
             cancellationToken);
 
         if (user is null)

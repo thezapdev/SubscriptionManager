@@ -5,9 +5,9 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: "Developer"
-      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd123"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD is required}
     ports:
-      - "1434:1433"
+      - "127.0.0.1:1434:1433"
     volumes:
       - sqlserver_data:/var/opt/mssql
     restart: unless-stopped
