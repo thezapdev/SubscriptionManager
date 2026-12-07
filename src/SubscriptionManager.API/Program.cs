@@ -60,7 +60,8 @@ builder.Services
             NameClaimType = "sub",
         };
     });
-
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
+builder.Services.AddSingleton<ISqlConnectionFactory>(_ => new SqlConnectionFactory(connectionString));
 builder.Services.AddAuthorization();
 
 
@@ -90,3 +91,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
