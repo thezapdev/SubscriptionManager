@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Domain.Entities;
+using SubscriptionManager.Domain.Enums;
 using SubscriptionManager.Infrastructure.Persistence;
 
 namespace SubscriptionManager.Infrastructure.Repositories;
@@ -36,5 +37,10 @@ public class SubscriptionRepository : ISubscriptionRepository
     public async Task DeleteSubscriptionAsync(Subscription subscription, CancellationToken cancellationToken = default)
     {
         _context.Subscriptions.Remove(subscription);
+    }
+    public async Task<List<Subscription>> GetSubscriptionsDueForRenewalAsync(DateOnly date,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Subscriptions.Where(s => s.Status == SubscriptionStatus.Active && s.NextPaymentDate <= date).ToListAsync(cancellationToken);
     }
 }

@@ -11,6 +11,7 @@ using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Application.Subscriptions.Services;
 using SubscriptionManager.Application.Subscriptions.Validators;
 using SubscriptionManager.Infrastructure;
+using SubscriptionManager.Infrastructure.BackgroundJobs;
 
 
 var builder = WebApplication.CreateBuilder(args);
