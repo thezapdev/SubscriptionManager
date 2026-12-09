@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Application.Authentication.Services;
+using SubscriptionManager.Infrastructure.BackgroundJobs;
 using SubscriptionManager.Infrastructure.Security;
 using SubscriptionManager.Infrastructure.Persistence;
 using SubscriptionManager.Infrastructure.Repositories;
@@ -34,6 +35,10 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddHostedService<SubscriptionRenewalBackgroundService>();
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+
+        
         return services;
     }
 }

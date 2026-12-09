@@ -2,11 +2,12 @@
 
 namespace SubscriptionManager.Application.Interfaces;
 
-public interface ISubscriptionRepository
+public interface ISubscriptionRepository 
 {
     Task AddSubscriptionAsync(Subscription subscription, CancellationToken cancellationToken = default);
     Task<Subscription?> GetSubscriptionByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<IEnumerable<Subscription>> GetAllSubscriptionsAsync(CancellationToken cancellationToken = default);
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
     Task DeleteSubscriptionAsync(Subscription subscription, CancellationToken cancellationToken = default);
+    Task<List<Subscription>> GetSubscriptionsDueForRenewalAsync(DateOnly renewalDate, CancellationToken cancellationToken = default);
 }

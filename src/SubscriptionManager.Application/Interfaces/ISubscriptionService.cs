@@ -12,4 +12,5 @@ public interface ISubscriptionService
     Task ResumeSubscriptionAsync(Guid id,DateOnly dateOnly, CancellationToken cancellationToken = default);
     Task CancelSubscriptionAsync(Guid id, CancellationToken cancellationToken = default);
     Task RenewSubscriptionAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<int> RenewExpiredSubscriptionsAsync(CancellationToken cancellationToken = default);
 }

@@ -1,8 +1,10 @@
 ﻿using FluentValidation;
+using Microsoft.Extensions.Logging;
 using SubscriptionManager.Application.Subscriptions.DTOs;
 using SubscriptionManager.Application.Exceptions;
 using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Domain.Entities;
+using SubscriptionManager.Domain.Exceptions;
 using ValidationException = System.ComponentModel.DataAnnotations.ValidationException;
 
 namespace SubscriptionManager.Application.Subscriptions.Services;
@@ -11,9 +13,13 @@ public class SubscriptionService : ISubscriptionService
 {
     private readonly IValidator<CreateSubscriptionDto> _validator;
     private readonly ISubscriptionRepository _subscriptionrepository;
-    public SubscriptionService(ISubscriptionRepository subscriptionrepository,IValidator<CreateSubscriptionDto> validator)
+    private readonly ILogger<SubscriptionService> _logger;
+    private readonly TimeProvider _timeProvider;
+    public SubscriptionService(ISubscriptionRepository subscriptionrepository,IValidator<CreateSubscriptionDto> validator,TimeProvider timeProvider,ILogger<SubscriptionService> logger)
     {
         _validator = validator;
+        _timeProvider = timeProvider;
+        _logger = logger;
         _subscriptionrepository = subscriptionrepository;
     }
     public async Task<SubscriptionDto> AddSubscriptionAsync(
@@ -121,7 +127,44 @@ public class SubscriptionService : ISubscriptionService
         subscription.Renew();
         await _subscriptionrepository.SaveChangesAsync(cancellationToken); 
     }
+    
+    public async Task<int> RenewExpiredSubscriptionsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var today = DateOnly.FromDateTime(
+            _timeProvider.GetUtcNow().UtcDateTime);
 
+        var subscriptions = await _subscriptionrepository
+            .GetSubscriptionsDueForRenewalAsync(today, cancellationToken);
+
+        var renewedCount = 0;
+
+        foreach (var subscription in subscriptions)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                subscription.Renew();
+                renewedCount++;
+            }
+            catch (InvalidSubscriptionStateException ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Cannot renew subscription {SubscriptionId}.",
+                    subscription.Id);
+            }
+        }
+
+        if (renewedCount > 0)
+        {
+            await _subscriptionrepository.SaveChangesAsync(cancellationToken);
+        }
+
+        _logger.LogInformation("Subscription renewal completed. Renewed: {RenewedCount}, Found: {FoundCount}", renewedCount, subscriptions.Count);
+        return renewedCount;
+    }
 
     private static SubscriptionDto MapToDto(Subscription subscription)
     {
