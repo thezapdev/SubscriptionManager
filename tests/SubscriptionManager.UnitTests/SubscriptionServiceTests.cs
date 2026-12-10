@@ -1,5 +1,6 @@
 ﻿
 using FluentValidation;
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Xunit;
 using SubscriptionManager.Application.Interfaces;
@@ -23,7 +24,11 @@ public class SubscriptionServiceTests
     {
         _repoMock = Substitute.For<ISubscriptionRepository>();
         _validator = new CreateSubscriptionDtoValidator();
-        _sut = new SubscriptionService(_repoMock,_validator);
+        _sut = new SubscriptionService(
+            _repoMock,
+            _validator,
+            TimeProvider.System,
+            NullLogger<SubscriptionService>.Instance);
     }
 
     [Fact]
