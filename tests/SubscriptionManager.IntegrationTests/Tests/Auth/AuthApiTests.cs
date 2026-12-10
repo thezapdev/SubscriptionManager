@@ -89,15 +89,15 @@ public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>, I
         var email = $"integration-{Guid.NewGuid():N}@example.com";
         const string password = "Strong-test-password-123!";
         
-        var firstregisterResponse = await _client.PostAsJsonAsync(
+        var firstRegisterResponse = await _client.PostAsJsonAsync(
             "/api/auth/register",new RegisterRequest(email, password));
         
-        Assert.Equal(HttpStatusCode.OK, firstregisterResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, firstRegisterResponse.StatusCode);
         
-        var secondregisterResponse = await _client.PostAsJsonAsync(
+        var secondRegisterResponse = await _client.PostAsJsonAsync(
             "/api/auth/register",new RegisterRequest(email, password));
         
-        Assert.Equal(HttpStatusCode.Conflict, secondregisterResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, secondRegisterResponse.StatusCode);
         
     }
 
@@ -225,5 +225,87 @@ public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>, I
 
         Assert.NotEqual(loginTokens.RefreshToken, refreshedTokens.RefreshToken);
     }
+    [Fact]
+    public async Task RefreshToken_WithInvalidToken_ReturnsUnauthorized()
+    {
+        var refreshResponse = await _client.PostAsJsonAsync(
+            "/api/auth/refresh-token",
+            new RefreshTokenRequest("invalid-refresh-token"));
 
+        Assert.Equal(HttpStatusCode.Unauthorized, refreshResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task RefreshToken_WhenOriginalTokenIsReusedAfterRotation_ReturnsUnauthorized()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-test-password-123!";
+
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(email, password));
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+
+        var tokens = await registerResponse.Content.ReadFromJsonAsync<AuthResponse>();
+        Assert.NotNull(tokens);
+
+        var firstRefreshResponse = await _client.PostAsJsonAsync(
+            "/api/auth/refresh-token",
+            new RefreshTokenRequest(tokens.RefreshToken));
+        Assert.Equal(HttpStatusCode.OK, firstRefreshResponse.StatusCode);
+
+        var reuseResponse = await _client.PostAsJsonAsync(
+            "/api/auth/refresh-token",
+            new RefreshTokenRequest(tokens.RefreshToken));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, reuseResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_WithValidAccessToken_ReturnsNoContent()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-test-password-123!";
+
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+
+        var loginResponse = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new LoginRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        var tokens = await loginResponse.Content.ReadFromJsonAsync<AuthResponse>();
+
+        Assert.NotNull(tokens);
+        Assert.False(string.IsNullOrWhiteSpace(tokens.AccessToken));
+        Assert.False(string.IsNullOrWhiteSpace(tokens.RefreshToken));
+
+        _client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
+
+        var logoutResponse = await _client.PostAsJsonAsync(
+            "/api/auth/logout",
+            new RefreshTokenRequest(tokens.RefreshToken));
+
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+
+        var refreshResponse = await _client.PostAsJsonAsync(
+            "/api/auth/refresh-token",
+            new RefreshTokenRequest(tokens.RefreshToken));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, refreshResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoint_WithoutToken_ReturnsUnauthorized()
+    {
+        _client.DefaultRequestHeaders.Authorization = null;
+        var response = await _client.GetAsync("api/Subscriptions/all");
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }

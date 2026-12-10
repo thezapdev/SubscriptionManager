@@ -20,6 +20,8 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         .WithPassword("Your_password123!")
         .Build();
 
+    public TimeProvider Clock { get; set; } = TimeProvider.System;
+
     public string ConnectionString => _dbContainer.GetConnectionString();
 
     public async Task InitializeAsync()
@@ -54,6 +56,9 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton(Clock);
+
             services.RemoveAll<ISqlConnectionFactory>();
             services.AddSingleton<ISqlConnectionFactory>(_ => new SqlConnectionFactory(ConnectionString));
 
