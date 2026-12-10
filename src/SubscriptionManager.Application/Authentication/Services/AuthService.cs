@@ -18,6 +18,7 @@ public sealed class AuthService : IAuthService
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IValidator<LoginRequest> _loginValidator;
     private readonly IValidator<RegisterRequest> _registerValidator;
+    private readonly TimeProvider _timeProvider;
 
     public AuthService(
         IUserRepository userRepository,
@@ -25,7 +26,8 @@ public sealed class AuthService : IAuthService
         IPasswordHasher passwordHasher,
         IJwtTokenGenerator jwtTokenGenerator,
         IValidator<LoginRequest> loginValidator,
-        IValidator<RegisterRequest> registerValidator)
+        IValidator<RegisterRequest> registerValidator,
+        TimeProvider timeProvider)
     {
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
@@ -33,6 +35,7 @@ public sealed class AuthService : IAuthService
         _jwtTokenGenerator = jwtTokenGenerator;
         _loginValidator = loginValidator;
         _registerValidator = registerValidator;
+        _timeProvider = timeProvider;
     }
 
     public async Task<AuthResponse> RegisterAsync(
@@ -92,7 +95,7 @@ public sealed class AuthService : IAuthService
         var tokenHash = HashRefreshToken(request.RefreshToken);
         var user = await _userRepository.GetUserByRefreshTokenHashAsync(tokenHash, cancellationToken);
 
-        if (user?.RefreshTokenExpiresAtUtc is not DateTime expiresAtUtc || expiresAtUtc <= DateTime.UtcNow)
+        if (user?.RefreshTokenExpiresAtUtc is not DateTime expiresAtUtc || expiresAtUtc <= _timeProvider.GetUtcNow().UtcDateTime)
         {
             throw new UnauthorizedAccessException("Invalid refresh token.");
         }
@@ -130,7 +133,7 @@ public sealed class AuthService : IAuthService
         var accessToken = _jwtTokenGenerator.GenerateToken(
             new TokenUserContext(user.Id, user.Email.Value));
         var refreshToken = CreateRefreshToken();
-        var refreshTokenExpiresAtUtc = DateTime.UtcNow.Add(RefreshTokenLifetime);
+        var refreshTokenExpiresAtUtc = _timeProvider.GetUtcNow().UtcDateTime.Add(RefreshTokenLifetime);
 
         user.SetRefreshToken(HashRefreshToken(refreshToken), refreshTokenExpiresAtUtc);
 
