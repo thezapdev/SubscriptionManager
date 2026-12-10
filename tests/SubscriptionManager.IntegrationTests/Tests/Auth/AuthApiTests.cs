@@ -63,4 +63,167 @@ public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>, I
 
         Assert.Equal(HttpStatusCode.Unauthorized, revokedTokenResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task Register_WithValidData_ReturnsTokens()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-test-password-123!";
+        
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",new RegisterRequest(email, password));
+        
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+        
+        var tokens = await registerResponse.Content.ReadFromJsonAsync<AuthResponse>();
+        
+        Assert.NotNull(tokens);
+        Assert.NotEqual(tokens.AccessToken, tokens.RefreshToken);
+        Assert.False(string.IsNullOrWhiteSpace(tokens.AccessToken));
+        Assert.False(string.IsNullOrWhiteSpace(tokens.RefreshToken));
+    }
+
+    [Fact]
+    public async Task Register_WithExistingEmail_ReturnsConflict()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-test-password-123!";
+        
+        var firstregisterResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",new RegisterRequest(email, password));
+        
+        Assert.Equal(HttpStatusCode.OK, firstregisterResponse.StatusCode);
+        
+        var secondregisterResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",new RegisterRequest(email, password));
+        
+        Assert.Equal(HttpStatusCode.Conflict, secondregisterResponse.StatusCode);
+        
+    }
+
+    [Fact]
+    public async Task Register_WithInvalidData_ReturnsBadRequest()
+    {
+        var email = "invalid-email";
+        const string password = "1234";
+
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.BadRequest, registerResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_WithInvalidEmail_ReturnsBadRequest()
+    {
+        var email = "invalid-email";
+        const string password = "Strong-test-password-123!";
+        
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.BadRequest, registerResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_WithWeakPassword_ReturnsBadRequest()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "test123";
+        
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.BadRequest, registerResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_WithValidCredentials_ReturnsTokens()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-test-password-123!";
+        
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",new RegisterRequest(email, password));
+        
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+        
+        var loginResponse = await _client.PostAsJsonAsync(
+            "/api/auth/login",new LoginRequest(email, password));
+        
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        
+        var tokens =  await loginResponse.Content.ReadFromJsonAsync<AuthResponse>();
+        Assert.NotNull(tokens);
+        Assert.False(string.IsNullOrWhiteSpace(tokens.AccessToken));
+        Assert.False(string.IsNullOrWhiteSpace(tokens.RefreshToken));
+
+    }
+
+    [Fact]
+    public async Task Login_WithInvalidPassword_ReturnsUnauthorized()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-test-password-123!";
+        
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",new RegisterRequest(email, password));
+        
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+        
+        var loginResponse = await _client.PostAsJsonAsync(
+            "/api/auth/login",new LoginRequest(email, "test123"));
+        Assert.Equal(HttpStatusCode.Unauthorized, loginResponse.StatusCode);        
+        
+    }
+
+    [Fact]
+    public async Task Login_WhenUserDoesNotExist_ReturnsUnauthorized()
+    {
+        var request = new LoginRequest($"nonexistent_{Guid.NewGuid()}@example.com", "test123");
+        
+        var loginResponse = await _client.PostAsJsonAsync("/api/auth/login", request);
+        
+        Assert.Equal(HttpStatusCode.Unauthorized, loginResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task RefreshToken_WithValidToken_ReturnsNewTokens()
+    {
+        var email = $"integration-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-test-password-123!";
+
+        var registerResponse = await _client.PostAsJsonAsync(
+            "/api/auth/register",
+            new RegisterRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+        
+        var loginResponse = await _client.PostAsJsonAsync(
+            "/api/auth/login",
+            new LoginRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        var loginTokens = await loginResponse.Content.ReadFromJsonAsync<AuthResponse>();
+        Assert.NotNull(loginTokens);
+        
+        var refreshResponse = await _client.PostAsJsonAsync(
+            "/api/auth/refresh-token",
+            new RefreshTokenRequest(loginTokens.RefreshToken));
+
+        Assert.Equal(HttpStatusCode.OK, refreshResponse.StatusCode);
+
+        var refreshedTokens = await refreshResponse.Content.ReadFromJsonAsync<AuthResponse>();
+
+        Assert.NotNull(refreshedTokens);
+        Assert.False(string.IsNullOrWhiteSpace(refreshedTokens.AccessToken));
+        Assert.False(string.IsNullOrWhiteSpace(refreshedTokens.RefreshToken));
+
+        Assert.NotEqual(loginTokens.RefreshToken, refreshedTokens.RefreshToken);
+    }
+
 }
