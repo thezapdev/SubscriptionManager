@@ -5,13 +5,14 @@ using SubscriptionManager.Application.Authentication.DTOs;
 
 namespace SubscriptionManager.IntegrationTests;
 
-public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>, IDisposable
+[Collection(IntegrationTestCollection.Name)]
+public sealed class AuthApiTests : IDisposable
 {
     private readonly HttpClient _client;
 
-    public AuthApiTests(CustomWebApplicationFactory factory)
+    public AuthApiTests(IntegrationTestFixture fixture)
     {
-        _client = factory.CreateClient();
+        _client = fixture.Factory.CreateClient();
     }
 
     public void Dispose() => _client.Dispose();

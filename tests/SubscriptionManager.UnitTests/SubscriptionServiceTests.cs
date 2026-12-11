@@ -16,6 +16,7 @@ namespace SubscriptionManager.UnitTests;
 
 public class SubscriptionServiceTests
 {
+    private static readonly Guid UserId = Guid.NewGuid();
     private readonly ISubscriptionRepository _repoMock;
     private readonly SubscriptionService _sut;
     private readonly IValidator<CreateSubscriptionDto> _validator;
@@ -37,10 +38,10 @@ public class SubscriptionServiceTests
         // Arrange
         var sub = CreateValidSubscription();
 
-        _repoMock.GetSubscriptionByIdAsync(sub.Id).Returns(sub);
+        _repoMock.GetSubscriptionByIdAsync(UserId, sub.Id).Returns(sub);
 
         // Act
-        await _sut.CancelSubscriptionAsync(sub.Id);
+        await _sut.CancelSubscriptionAsync(UserId, sub.Id);
 
         // Assert
         Assert.Equal(SubscriptionStatus.Cancelled, sub.Status);
@@ -53,12 +54,12 @@ public class SubscriptionServiceTests
         // Arrange
         var id = Guid.NewGuid();
 
-        _repoMock.GetSubscriptionByIdAsync(id)
+        _repoMock.GetSubscriptionByIdAsync(UserId, id)
             .Returns((Subscription)null!);
 
         // Act & Assert
         await Assert.ThrowsAsync<NotFoundException>(
-            () => _sut.CancelSubscriptionAsync(id));
+            () => _sut.CancelSubscriptionAsync(UserId, id));
     }
 
     [Fact]
@@ -70,10 +71,10 @@ public class SubscriptionServiceTests
 
         var originalDate = sub.NextPaymentDate;
 
-        _repoMock.GetSubscriptionByIdAsync(sub.Id).Returns(sub);
+        _repoMock.GetSubscriptionByIdAsync(UserId, sub.Id).Returns(sub);
 
         // Act
-        await _sut.RenewSubscriptionAsync(sub.Id);
+        await _sut.RenewSubscriptionAsync(UserId, sub.Id);
 
         // Assert
         Assert.True(sub.NextPaymentDate > originalDate);
@@ -86,12 +87,12 @@ public class SubscriptionServiceTests
         // Arrange
         var id = Guid.NewGuid();
 
-        _repoMock.GetSubscriptionByIdAsync(id)
+        _repoMock.GetSubscriptionByIdAsync(UserId, id)
             .Returns((Subscription)null!);
 
         // Act & Assert
         await Assert.ThrowsAsync<NotFoundException>(
-            () => _sut.RenewSubscriptionAsync(id));
+            () => _sut.RenewSubscriptionAsync(UserId, id));
     }
 
     [Fact]
@@ -100,10 +101,10 @@ public class SubscriptionServiceTests
         // Arrange
         var sub = CreateValidSubscription();
 
-        _repoMock.GetSubscriptionByIdAsync(sub.Id).Returns(sub);
+        _repoMock.GetSubscriptionByIdAsync(UserId, sub.Id).Returns(sub);
 
         // Act
-        var result = await _sut.GetSubscriptionByIdAsync(sub.Id);
+        var result = await _sut.GetSubscriptionByIdAsync(UserId, sub.Id);
 
         // Assert
         Assert.NotNull(result);
@@ -121,11 +122,11 @@ public class SubscriptionServiceTests
             CreateValidSubscription("Spotify", 15m)
         };
 
-        _repoMock.GetAllSubscriptionsAsync()
+        _repoMock.GetAllSubscriptionsAsync(UserId)
             .Returns(subscriptions);
 
         // Act
-        var result = await _sut.GetAllSubscriptionsAsync();
+        var result = await _sut.GetAllSubscriptionsAsync(UserId);
 
         // Assert
         Assert.NotNull(result);
@@ -138,10 +139,10 @@ public class SubscriptionServiceTests
         // Arrange
         var sub = CreateValidSubscription();
 
-        _repoMock.GetSubscriptionByIdAsync(sub.Id).Returns(sub);
+        _repoMock.GetSubscriptionByIdAsync(UserId, sub.Id).Returns(sub);
 
         // Act
-        await _sut.DeleteSubscriptionAsync(sub.Id);
+        await _sut.DeleteSubscriptionAsync(UserId, sub.Id);
 
         // Assert
         await _repoMock.Received(1).DeleteSubscriptionAsync(sub);
@@ -158,10 +159,10 @@ public class SubscriptionServiceTests
         var resumeDate = DateOnly.FromDateTime(
             DateTime.Today.AddDays(7));
 
-        _repoMock.GetSubscriptionByIdAsync(sub.Id).Returns(sub);
+        _repoMock.GetSubscriptionByIdAsync(UserId, sub.Id).Returns(sub);
 
         // Act
-        await _sut.ResumeSubscriptionAsync(sub.Id, resumeDate);
+        await _sut.ResumeSubscriptionAsync(UserId, sub.Id, resumeDate);
 
         // Assert
         Assert.Equal(SubscriptionStatus.Active, sub.Status);
@@ -178,6 +179,7 @@ public class SubscriptionServiceTests
             price,
             cycle,
             DateOnly.FromDateTime(DateTime.Today),
-            Currency.EUR);
+            Currency.EUR,
+            UserId);
     }
 }

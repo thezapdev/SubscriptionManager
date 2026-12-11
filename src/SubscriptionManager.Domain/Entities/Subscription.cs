@@ -17,8 +17,17 @@ public User User { get; private set; }
 
 private Subscription() { } // For EF Core
 
-    public Subscription(string name, decimal price, BillingCycle billingCycle, DateOnly nextPaymentDate,Currency currency)
+    public Subscription(
+        string name,
+        decimal price,
+        BillingCycle billingCycle,
+        DateOnly nextPaymentDate,
+        Currency currency,
+        Guid userId)
  {
+        if (userId == Guid.Empty)
+            throw new DomainException("Subscription owner is required.");
+
         if (string.IsNullOrWhiteSpace(name))
             throw new DomainException("Subscription name cannot be empty.");
 
@@ -34,6 +43,7 @@ private Subscription() { } // For EF Core
         NextPaymentDate = nextPaymentDate;
         Status = SubscriptionStatus.Active;
         Currency = currency;
+        UserId = userId;
  }
 
     public void Cancel()

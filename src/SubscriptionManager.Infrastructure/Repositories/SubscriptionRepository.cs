@@ -19,14 +19,19 @@ public class SubscriptionRepository : ISubscriptionRepository
         await _context.Subscriptions.AddAsync(subscription,cancellationToken);
     }
 
-    public async Task<Subscription?> GetSubscriptionByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Subscription?> GetSubscriptionByIdAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        return await _context.Subscriptions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken); 
+        return await _context.Subscriptions.FirstOrDefaultAsync(
+            subscription => subscription.UserId == userId && subscription.Id == id,
+            cancellationToken);
     }
 
-    public async Task<IEnumerable<Subscription>> GetAllSubscriptionsAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<Subscription>> GetAllSubscriptionsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        return await  _context.Subscriptions.AsNoTracking().ToListAsync(cancellationToken); 
+        return await _context.Subscriptions
+            .AsNoTracking()
+            .Where(subscription => subscription.UserId == userId)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
