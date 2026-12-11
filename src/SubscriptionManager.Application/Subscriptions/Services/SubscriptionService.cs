@@ -23,6 +23,7 @@ public class SubscriptionService : ISubscriptionService
         _subscriptionrepository = subscriptionrepository;
     }
     public async Task<SubscriptionDto> AddSubscriptionAsync(
+        Guid userId,
         CreateSubscriptionDto subscription,
         CancellationToken cancellationToken = default)
     {
@@ -42,7 +43,8 @@ public class SubscriptionService : ISubscriptionService
             subscription.Price,
             subscription.BillingCycle,
             subscription.StartDate,
-            currency);
+            currency,
+            userId);
 
         await _subscriptionrepository.AddSubscriptionAsync(entity, cancellationToken);
         await _subscriptionrepository.SaveChangesAsync(cancellationToken);
@@ -59,9 +61,9 @@ public class SubscriptionService : ISubscriptionService
         };
     }
 
-    public async Task<SubscriptionDto?> GetSubscriptionByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<SubscriptionDto> GetSubscriptionByIdAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-       var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(id,cancellationToken);
+       var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(userId, id, cancellationToken);
         if (subscription is null)
         {
             throw new NotFoundException(nameof(Subscription), id);
@@ -70,15 +72,15 @@ public class SubscriptionService : ISubscriptionService
         return MapToDto(subscription);
     }
 
-    public async Task<IEnumerable<SubscriptionDto>> GetAllSubscriptionsAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<SubscriptionDto>> GetAllSubscriptionsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-       var subscriptions  = await _subscriptionrepository.GetAllSubscriptionsAsync(cancellationToken);
+       var subscriptions  = await _subscriptionrepository.GetAllSubscriptionsAsync(userId, cancellationToken);
        return subscriptions.Select(MapToDto).ToList();
     }
 
-    public async Task DeleteSubscriptionAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteSubscriptionAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(id, cancellationToken);
+        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(userId, id, cancellationToken);
         if (subscription is null)
         {
             throw new NotFoundException(nameof(Subscription), id);
@@ -89,13 +91,13 @@ public class SubscriptionService : ISubscriptionService
 
     }
 
-    public async Task ResumeSubscriptionAsync(Guid id,DateOnly dateOnly, CancellationToken cancellationToken = default)
+    public async Task ResumeSubscriptionAsync(Guid userId, Guid id, DateOnly dateOnly, CancellationToken cancellationToken = default)
     {
         if (dateOnly < DateOnly.FromDateTime(DateTime.Today.AddDays(-30)))
         {
             throw new ValidationException("Resume date cannot be too far in the past.");
         }
-        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(id, cancellationToken);
+        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(userId, id, cancellationToken);
         if (subscription is null)
         {
             throw new NotFoundException(nameof(Subscription), id);
@@ -104,9 +106,9 @@ public class SubscriptionService : ISubscriptionService
         await _subscriptionrepository.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task CancelSubscriptionAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task CancelSubscriptionAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(id, cancellationToken);
+        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(userId, id, cancellationToken);
         if (subscription is null)
         {
             throw new NotFoundException(nameof(Subscription), id);
@@ -115,9 +117,9 @@ public class SubscriptionService : ISubscriptionService
         await _subscriptionrepository.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task RenewSubscriptionAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task RenewSubscriptionAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(id, cancellationToken);
+        var subscription = await _subscriptionrepository.GetSubscriptionByIdAsync(userId, id, cancellationToken);
 
         if (subscription is null)
         {

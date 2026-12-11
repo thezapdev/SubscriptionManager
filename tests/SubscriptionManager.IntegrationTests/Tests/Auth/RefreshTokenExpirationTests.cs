@@ -1,16 +1,16 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.Extensions.Time.Testing;
 using SubscriptionManager.Application.Authentication.DTOs;
 
 namespace SubscriptionManager.IntegrationTests.Tests.Auth;
 
-public sealed class RefreshTokenExpirationTests : IClassFixture<RefreshTokenExpirationFixture>, IDisposable
+[Collection(IntegrationTestCollection.Name)]
+public sealed class RefreshTokenExpirationTests : IDisposable
 {
-    private readonly RefreshTokenExpirationFixture _fixture;
+    private readonly IntegrationTestFixture _fixture;
     private readonly HttpClient _client;
 
-    public RefreshTokenExpirationTests(RefreshTokenExpirationFixture fixture)
+    public RefreshTokenExpirationTests(IntegrationTestFixture fixture)
     {
         _fixture = fixture;
         _client = fixture.Factory.CreateClient();
@@ -29,7 +29,8 @@ public sealed class RefreshTokenExpirationTests : IClassFixture<RefreshTokenExpi
         var tokens = await registerResponse.Content.ReadFromJsonAsync<AuthResponse>();
         Assert.NotNull(tokens);
 
-        _fixture.Clock.Advance(tokens.RefreshTokenExpiresAtUtc - _fixture.Clock.GetUtcNow() + TimeSpan.FromSeconds(1));
+        var currentTime = _fixture.Clock.GetUtcNow();
+        _fixture.Clock.Advance(tokens.RefreshTokenExpiresAtUtc - currentTime + TimeSpan.FromSeconds(1));
 
         var refreshResponse = await _client.PostAsJsonAsync(
             "/api/auth/refresh-token",
@@ -37,19 +38,4 @@ public sealed class RefreshTokenExpirationTests : IClassFixture<RefreshTokenExpi
 
         Assert.Equal(HttpStatusCode.Unauthorized, refreshResponse.StatusCode);
     }
-}
-
-public sealed class RefreshTokenExpirationFixture : IAsyncLifetime
-{
-    public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
-    public CustomWebApplicationFactory Factory { get; }
-
-    public RefreshTokenExpirationFixture()
-    {
-        Factory = new CustomWebApplicationFactory { Clock = Clock };
-    }
-
-    public Task InitializeAsync() => Factory.InitializeAsync();
-
-    public Task DisposeAsync() => ((IAsyncLifetime)Factory).DisposeAsync();
 }

@@ -4,19 +4,20 @@ using SubscriptionManager.Infrastructure.Persistence;
 
 namespace SubscriptionManager.IntegrationTests.Tests.Database;
 
-public class DatabaseStartupTests : IClassFixture<CustomWebApplicationFactory>
+[Collection(IntegrationTestCollection.Name)]
+public class DatabaseStartupTests
 {
-    private readonly CustomWebApplicationFactory _factory;
+    private readonly IntegrationTestFixture _fixture;
 
-    public DatabaseStartupTests(CustomWebApplicationFactory factory)
+    public DatabaseStartupTests(IntegrationTestFixture fixture)
     {
-        _factory = factory;
+        _fixture = fixture;
     }
 
     [Fact]
     public async Task DatabaseStartup_ConnectsAndAppliesAllMigrations()
     {
-        using var scope = _factory.Services.CreateScope();
+        using var scope = _fixture.Factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         Assert.True(await dbContext.Database.CanConnectAsync());
