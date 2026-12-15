@@ -16,7 +16,11 @@ public class AuthController : ControllerBase
         _authService = authService;
     }
 
+    /// <summary>Registers a new account and returns an access token and refresh token.</summary>
     [HttpPost("register")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RegisterAsync(
         [FromBody] RegisterRequest request,
         CancellationToken cancellationToken = default)
@@ -25,7 +29,11 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Authenticates an account and returns an access token and refresh token.</summary>
     [HttpPost("login")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> LoginAsync(
         [FromBody] LoginRequest request,
         CancellationToken cancellationToken = default)
@@ -34,7 +42,11 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Rotates a valid refresh token and returns a new token pair.</summary>
     [HttpPost("refresh-token")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> RefreshTokenAsync(
         [FromBody] RefreshTokenRequest refreshToken,
         CancellationToken cancellationToken = default)
@@ -43,8 +55,11 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Revokes the supplied refresh token. Requires a bearer access token.</summary>
     [Authorize]
     [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> LogOutAsync(
         [FromBody] RefreshTokenRequest refreshToken,
         CancellationToken cancellationToken = default)

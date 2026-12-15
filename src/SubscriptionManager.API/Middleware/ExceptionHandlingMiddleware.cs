@@ -32,6 +32,11 @@ public class ExceptionHandlingMiddleware
         }
         catch (Exception ex)
         {
+            if (context.Response.HasStarted)
+            {
+                throw;
+            }
+
             _logger.LogError(
                 ex,
                 "An unexpected error occurred while processing your request.");
@@ -44,11 +49,6 @@ public class ExceptionHandlingMiddleware
         HttpContext context,
         Exception exception)
     {
-        if (context.Response.HasStarted)
-        {
-            throw exception;
-        }
-
         var problemDetails = MapExceptionToProblemDetails(exception);
 
         context.Response.Clear();
@@ -71,19 +71,52 @@ public class ExceptionHandlingMiddleware
             {
                 Status = StatusCodes.Status404NotFound,
                 Title = "Not found",
-                Detail = ex.Message
+                Detail = ex.Message,
+                Extensions =
+                {
+                    ["code"] = "RESOURCE_NOT_FOUND"
+                }
             },
             ConflictException ex => new ProblemDetails
             {
                 Status = StatusCodes.Status409Conflict,
                 Title = "Conflict",
-                Detail = ex.Message
+                Detail = ex.Message,
+                Extensions =
+                {
+                ["code"] = "RESOURCE_CONFLICT"
+            }
+
+            },
+           UnauthorizedException ex => new ProblemDetails
+            {
+                Status = StatusCodes.Status401Unauthorized,
+                Title = "Unauthorized",
+                Detail = ex.Message,
+                Extensions =
+                {
+                    ["code"] = "UNAUTHORIZED"
+                }
             },
             UnauthorizedAccessException => new ProblemDetails
             {
                 Status = StatusCodes.Status401Unauthorized,
                 Title = "Unauthorized",
-                Detail = "The supplied credentials are invalid."
+                Detail = "The supplied credentials are invalid.",
+                Extensions =
+                {
+                    ["code"] = "UNAUTHORIZED"
+                }
+            },
+            ForbiddenException ex => new ProblemDetails()
+            {
+                Status = StatusCodes.Status403Forbidden,
+                Title = "Forbidden",
+                Detail = ex.Message,
+                Extensions =
+                {
+                    ["code"] = "FORBIDDEN"
+                }
             },
             FluentValidation.ValidationException ex => new ValidationProblemDetails(
                 ex.Errors
@@ -95,28 +128,58 @@ public class ExceptionHandlingMiddleware
             {
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Validation Error",
-                Detail = "One or more validation errors occurred."
+                Detail = "One or more validation errors occurred.",
+                Extensions =
+                {
+                    ["code"] = "VALIDATION_ERROR"
+                }
             },
             InvalidSubscriptionStateException ex => new ProblemDetails
             {
                 Status = StatusCodes.Status409Conflict,
                 Title = "Subscription state conflict",
-                Detail = ex.Message
+                Detail = ex.Message,
+                Extensions =
+                {
+                    ["code"] = "INVALID_SUBSCRIPTION_STATE"
+                }
             },
 
             DomainException ex => new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest,
                 Title = "Domain validation error",
-                Detail = ex.Message
+                Detail = ex.Message,
+                Extensions =
+                {
+                    ["code"] = "DOMAIN_ERROR"
+                }
             },
 
             _ => new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,
                 Title = "Internal server error",
-                Detail = "An unexpected error occurred. Please try again later."
+                Detail = "An unexpected error occurred. Please try again later.",
+                Extensions =
+                {
+                    ["code"] = "INTERNAL_SERVER_ERROR"
+                }
             }
         };
+    }
+}
+
+public class UnauthorizedException : Exception
+{
+    public  UnauthorizedException(string message) : base(message)
+    {
+    }
+}
+
+public class ForbiddenException : Exception
+{
+    public  ForbiddenException(string message) : base(message)
+    {
     }
 }

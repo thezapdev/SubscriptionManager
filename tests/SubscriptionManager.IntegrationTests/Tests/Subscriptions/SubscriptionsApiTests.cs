@@ -34,7 +34,7 @@ public sealed class SubscriptionsApiTests
             "/api/subscriptions",
             CreateSubscriptionRequest());
 
-        Assert.Equal(HttpStatusCode.OK, createResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
         var subscription = await createResponse.Content.ReadFromJsonAsync<SubscriptionDto>(ApiJsonOptions);
         Assert.NotNull(subscription);
 
@@ -86,7 +86,7 @@ public sealed class SubscriptionsApiTests
             "/api/subscriptions",
             CreateSubscriptionRequest());
 
-        Assert.Equal(HttpStatusCode.OK, createResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
         var subscription = await createResponse.Content.ReadFromJsonAsync<SubscriptionDto>(ApiJsonOptions);
         Assert.NotNull(subscription);
 

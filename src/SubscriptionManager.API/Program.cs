@@ -1,9 +1,12 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using SubscriptionManager.API.Extensions;
 using SubscriptionManager.API.Middleware;
 using SubscriptionManager.Application.Authentication.DTOs;
@@ -15,7 +18,6 @@ using SubscriptionManager.Infrastructure.BackgroundJobs;
 
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
@@ -28,7 +30,39 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Subscription Manager API",
+        Version = "v1",
+        Description = "API for authentication and managing user-owned subscriptions."
+    });
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter a valid access token. The 'Bearer ' prefix is added automatically."
+    });
+    options.OperationFilter<SubscriptionManager.API.Swagger.AuthorizeOperationFilter>();
+
+    var xmlFiles = new[]
+    {
+        $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml",
+        $"{typeof(AuthResponse).Assembly.GetName().Name}.xml"
+    };
+    foreach (var xmlFile in xmlFiles)
+    {
+        var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+        if (File.Exists(xmlPath))
+        {
+            options.IncludeXmlComments(xmlPath);
+        }
+    }
+});
 builder.Services.AddValidatorsFromAssemblyContaining<CreateSubscriptionDtoValidator>();
 builder.Services.AddOptions<JwtOptions>().BindConfiguration(JwtOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
@@ -60,6 +94,29 @@ builder.Services
 
             NameClaimType = "sub",
         };
+
+        bearer.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.ContentType = "application/problem+json";
+
+                var problem = new ProblemDetails
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Unauthorized",
+                    Detail = "A valid bearer access token is required."
+                };
+                problem.Extensions["code"] = "UNAUTHORIZED";
+
+                await JsonSerializer.SerializeAsync(
+                    context.Response.Body,
+                    problem,
+                    cancellationToken: context.HttpContext.RequestAborted);
+            }
+        };
     });
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 builder.Services.AddSingleton<ISqlConnectionFactory>(_ => new SqlConnectionFactory(connectionString));
@@ -81,7 +138,6 @@ using (var scope = app.Services.CreateScope())
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
