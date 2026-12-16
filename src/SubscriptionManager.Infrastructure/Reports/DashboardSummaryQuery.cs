@@ -9,7 +9,6 @@ public class DashboardSummaryQueries(ISqlConnectionFactory connectionFactory) : 
 {
     public async Task<DashboardSummaryDto> GetSummaryAsync(
         Guid userId,
-        DateOnly monthDate,
         CancellationToken cancellationToken = default)
     {
         const string sql = """
@@ -38,9 +37,9 @@ public class DashboardSummaryQueries(ISqlConnectionFactory connectionFactory) : 
             new
             {
                 UserId = userId,
-                ActiveStatus = (int)SubscriptionStatus.Active, 
-                MonthlyCycle = (int)BillingCycle.Monthly,
-                YearlyCycle = (int)BillingCycle.Yearly
+                ActiveStatus = (int)SubscriptionStatus.Active,
+                MonthlyCycle = BillingCycle.Monthly.ToString(),
+                YearlyCycle = BillingCycle.Yearly.ToString()
             },
             cancellationToken: cancellationToken
         );

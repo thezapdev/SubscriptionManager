@@ -75,7 +75,7 @@ public sealed class SubscriptionsApiTests
         var ownerCancelResponse = await ownerClient.PostAsync(
             $"/api/subscriptions/{subscription.Id}/cancel",
             content: null);
-        Assert.Equal(HttpStatusCode.OK, ownerCancelResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, ownerCancelResponse.StatusCode);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class SubscriptionsApiTests
             $"/api/subscriptions/{subscription.Id}/cancel",
             content: null);
 
-        Assert.Equal(HttpStatusCode.OK, firstCancelResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, firstCancelResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, secondCancelResponse.StatusCode);
     }
 

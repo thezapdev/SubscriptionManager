@@ -8,30 +8,36 @@ public sealed class AuthorizeOperationFilter : IOperationFilter
 {
     public void Apply(OpenApiOperation operation, OperationFilterContext context)
     {
-        foreach (var statusCode in new[] { "400", "401", "404", "409" })
+        if (operation.Responses is { } responses)
         {
-            if (!operation.Responses.TryGetValue(statusCode, out var response) || response.Content.Count == 0)
+            foreach (var statusCode in new[] { "400", "401", "404", "409" })
             {
-                continue;
+                if (!responses.TryGetValue(statusCode, out var response) ||
+                    response?.Content is not { Count: > 0 } content)
+                {
+                    continue;
+                }
+
+                var schema = content.Values
+                    .Select(mediaType => mediaType.Schema)
+                    .FirstOrDefault(candidate => candidate is not null);
+
+                content.Clear();
+                content["application/problem+json"] = new OpenApiMediaType
+                {
+                    Schema = schema
+                };
             }
-
-            var schema = response.Content.Values
-                .Select(mediaType => mediaType.Schema)
-                .FirstOrDefault(candidate => candidate is not null);
-
-            response.Content.Clear();
-            response.Content["application/problem+json"] = new OpenApiMediaType
-            {
-                Schema = schema
-            };
         }
 
         var controllerAttributes = context.MethodInfo.DeclaringType?
             .GetCustomAttributes(inherit: true)
             .OfType<IAuthorizeData>() ?? [];
+
         var actionAttributes = context.MethodInfo
             .GetCustomAttributes(inherit: true)
             .OfType<IAuthorizeData>();
+
         var allowsAnonymous = context.MethodInfo.DeclaringType?
             .GetCustomAttributes(inherit: true)
             .OfType<IAllowAnonymous>()
@@ -46,6 +52,7 @@ public sealed class AuthorizeOperationFilter : IOperationFilter
         }
 
         var bearerScheme = new OpenApiSecuritySchemeReference("Bearer", context.Document);
+
         operation.Security =
         [
             new OpenApiSecurityRequirement
