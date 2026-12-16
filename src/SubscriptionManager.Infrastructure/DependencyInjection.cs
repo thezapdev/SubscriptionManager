@@ -3,10 +3,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SubscriptionManager.Application.Interfaces;
 using SubscriptionManager.Application.Authentication.Services;
+using SubscriptionManager.Application.Reports.Interfaces;
 using SubscriptionManager.Infrastructure.BackgroundJobs;
 using SubscriptionManager.Infrastructure.Security;
 using SubscriptionManager.Infrastructure.Persistence;
 using SubscriptionManager.Infrastructure.Repositories;
+using SubscriptionManager.Infrastructure.Queries;
 
 namespace SubscriptionManager.Infrastructure;
 
@@ -29,6 +31,8 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString);
         });
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+        services.AddScoped<IDashboardSummaryQuery, DashboardSummaryQueries>();
+        services.AddScoped<IUpcomingRenewalsQuery, UpcomingRenewalsQuery>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUnitOfWork>(serviceProvider =>
             serviceProvider.GetRequiredService<ApplicationDbContext>());

@@ -4,5 +4,5 @@ namespace SubscriptionManager.Application.Reports.Interfaces;
 
 public interface IDashboardSummaryQuery
 {
-    Task<DashboardSummaryDto> GetSummaryAsync(Guid userId,DateOnly monthDate,CancellationToken cancellationToken = default);
+    Task<DashboardSummaryDto> GetSummaryAsync(Guid userId, CancellationToken cancellationToken = default);
 }
